@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# start.sh — arranque del shell al iniciar Hyprland (lo llama modules/autostart.lua).
+# Registro de todo (incluidos los errores de `qs`): ~/.cache/shell/startup.log
+mkdir -p "$HOME/.cache/shell"
+LOG="$HOME/.cache/shell/startup.log"
+exec >>"$LOG" 2>&1
+echo "=== $(date '+%F %T')  WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-<vacío>} ==="
+
+start() {   # start <cmd> [args…]  → en segundo plano, o avisa si falta el programa
+    if command -v "$1" >/dev/null 2>&1; then
+        echo "→ $*"
+        nohup "$@" >>"$LOG" 2>&1 &
+    else
+        echo "FALTA en el PATH: $1"
+    fi
+}
+
+start awww-daemon                                           # daemon de fondos (antes swww)
+start qs                                                    # notch + paneles + bandeja
+start wl-paste --type text  --watch cliphist store          # historial de portapapeles
+start wl-paste --type image --watch cliphist store
+start localsend_app --hidden                                # LocalSend en la bandeja
+
+sleep 1   # deja que awww-daemon abra su socket
+bash "$HOME/.config/quickshell/scripts/apply_theme.sh" restore
+echo "=== arranque terminado ==="

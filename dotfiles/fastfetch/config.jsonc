@@ -1,0 +1,38 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "raw",
+    "source": "████████████████████████\n█      █               █\n█ ████ █ █████████████ █\n█ █    █ █           █ █\n█ █ ████ █ █████████ █ █\n█ █      █ █       █ █ █\n█ ████████ █       █ █ █\n█          █       █ █ █\n████████████       ███ █\n                       █\n████████████████████████",
+    "color": { "1": "38;2;98;226;164" },
+    "padding": { "top": 1, "left": 2, "right": 4 }
+  },
+  "display": {
+    "color": { "keys": "38;2;98;226;164", "title": "38;2;98;226;164" },
+    "separator": " : "
+  },
+  "modules": [
+    "break",
+    {
+      "type": "custom",
+      "format": "───────────────Hardware───────────────",
+      "outputColor": "38;2;98;226;164"
+    },
+    { "type": "cpu", "key": "󰘧 " },
+    { "type": "gpu", "key": "󰢮 " },
+    { "type": "display", "key": "󰍹 " },
+    { "type": "disk", "key": "󰋊 " },
+    { "type": "memory", "key": "󰏗 " },
+    "break",
+    {
+      "type": "custom",
+      "format": "───────────────Software───────────────",
+      "outputColor": "38;2;98;226;164"
+    },
+    { "type": "os", "key": "󰣇 " },
+    { "type": "kernel", "key": "󰌽 " },
+    { "type": "de", "key": "󰧨 " },
+    { "type": "terminal", "key": "󰆍 " },
+    { "type": "shell", "key": "󱆃 " },
+    "break"
+  ]
+}

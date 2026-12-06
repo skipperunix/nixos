@@ -1,0 +1,2 @@
+Pon aquí los fondos de "material-you" (jpg, png, webp).
+Solo estos fondos aparecen al elegir este tema.

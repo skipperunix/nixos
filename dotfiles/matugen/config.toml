@@ -1,0 +1,11 @@
+# matugen SOLO se usa para el tema dinámico "material-you":
+# convierte el fondo elegido en una paleta con el mismo formato que palette.json.
+# Los temas de paleta fija (gruvbox, everforest...) NO pasan por matugen.
+#
+# apply_theme.sh lo invoca:  matugen image <fondo> -m dark|light -c este_archivo
+
+[config]
+
+[templates.palette]
+input_path  = '~/.config/matugen/templates/palette.json'
+output_path = '~/.cache/shell/palette.matugen.json'

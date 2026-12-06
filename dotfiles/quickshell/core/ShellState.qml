@@ -1,0 +1,34 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+
+// Estado global del shell (un solo lugar para "qué panel está abierto" y rutas).
+Singleton {
+    id: root
+
+    // Panel activo del notch:
+    //   idle | control | themes | walls | power | launcher | clipboard
+    // ("media" no vive aquí: lo decide el hover dentro de cada Notch)
+    property string mode: "idle"
+
+    // Abre un panel; si ya estaba abierto, lo cierra (toggle).
+    function open(m)  { mode = (mode === m) ? "idle" : m }
+    function close()  { mode = "idle" }
+
+    // ── rutas ──────────────────────────────────────────────────────────────
+    readonly property string home:      Quickshell.env("HOME")
+    readonly property string configDir: home + "/.config/quickshell"
+    readonly property string themesDir: configDir + "/themes"       // themes/<tema>/{palette.json,wallpapers/}
+    readonly property string script:    configDir + "/scripts/apply_theme.sh"
+
+    // ── acciones que disparan el script que sincroniza todo el sistema ──────
+    function applyTheme(name) {
+        Quickshell.execDetached(["bash", script, "theme", name])
+    }
+
+    // Cambia el fondo. Con un tema de paleta fija solo cambia la imagen;
+    // con el tema dinámico (material-you) además re-extrae los colores.
+    function applyWall(path) {
+        Quickshell.execDetached(["bash", script, "wall", path])
+    }
+}

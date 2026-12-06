@@ -1,0 +1,19 @@
+{
+  "mode": "dark",
+  "bg": "#0e2a35",
+  "surface": "#143947",
+  "surface2": "#1c4a5b",
+  "border": "#2c6878",
+  "fg": "#efe8cf",
+  "fgDim": "#9bb3ae",
+  "accent": "#c4d52e",
+  "accentText": "#0e2a35",
+  "red": "#c4504a",
+  "green": "#6fb23a",
+  "yellow": "#e5b81f",
+  "blue": "#4a9fc0",
+  "magenta": "#b9748f",
+  "cyan": "#2fa0a0",
+  "orange": "#d2661f",
+  "icons": "#e5b81f"
+}
