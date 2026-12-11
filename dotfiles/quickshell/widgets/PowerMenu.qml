@@ -56,7 +56,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: btn.modelData.icon
                         color: btn.sel ? Theme.accentText : Theme.text
-                        font.family: Theme.font
+                        font.family: Theme.iconFont
                         font.pixelSize: 20
                     }
                     Text {

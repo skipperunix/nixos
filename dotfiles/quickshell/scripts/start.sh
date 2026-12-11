@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # start.sh — arranque del shell al iniciar Hyprland (lo llama modules/autostart.lua).
 # Registro de todo (incluidos los errores de `qs`): ~/.cache/shell/startup.log
-mkdir -p "$HOME/.cache/shell"
+mkdir -p "$HOME/.cache/shell" "$HOME/.local/state/shell"   # state/shell = ajustes (Settings.qml)
 LOG="$HOME/.cache/shell/startup.log"
 exec >>"$LOG" 2>&1
 echo "=== $(date '+%F %T')  WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-<vacío>} ==="

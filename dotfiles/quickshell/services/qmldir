@@ -1,0 +1,3 @@
+singleton Net Net.qml
+singleton NightLight NightLight.qml
+singleton Notifs Notifs.qml

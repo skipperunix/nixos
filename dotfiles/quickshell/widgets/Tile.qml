@@ -30,7 +30,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: root.icon
                 color: root.active ? Theme.accentText : Theme.text
-                font.family: Theme.font
+                font.family: Theme.iconFont
                 font.pixelSize: 15
             }
         }

@@ -3,10 +3,19 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "core"
+import "services"
+import "widgets"
 import "widgets/Notch"
 
 // Archivo raíz: solo ensambla piezas. Toda la lógica vive en widgets/ y core/.
 ShellRoot {
+    // Los singletons se crean al primer uso; esto arranca los servicios desde el inicio
+    // (luz nocturna restaurada, servidor de notificaciones, sondeo de Wi-Fi).
+    Component.onCompleted: { Net.init(); NightLight.init(); Notifs.init() }
+
+    // Tarjetas flotantes de notificación
+    NotifPopups {}
+
     // Un notch por monitor. Solo el del monitor con foco se expande.
     Variants {
         model: Quickshell.screens
@@ -20,7 +29,7 @@ ShellRoot {
     }
 
     // Control desde fuera (atajos de Hyprland):
-    //   qs ipc call notch toggle launcher|themes|walls|control|power
+    //   qs ipc call notch toggle launcher|themes|walls|control|power|clipboard|status|fonts|notifs
     //   qs ipc call notch close
     IpcHandler {
         target: "notch"

@@ -6,6 +6,7 @@ import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import "../core"
+import "../services"
 
 // Centro de control: Wi-Fi, Bluetooth, silencio, batería, brillo, volumen
 // y accesos rápidos a los otros paneles del notch.
@@ -27,31 +28,6 @@ Item {
         if (!btOn) return "Apagado"
         const d = Bluetooth.devices.values.filter(x => x.connected)
         return d.length > 0 ? d[0].name : "Encendido"
-    }
-
-    // Wi-Fi (NetworkManager vía nmcli)
-    property bool wifiOn: false
-    property string ssid: ""
-    Process {
-        id: wifiProc
-        command: ["sh", "-c",
-            "nmcli -t -f WIFI g; nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | grep '^yes' | head -1 | cut -d: -f2-"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const l = text.trim().split("\n")
-                root.wifiOn = l[0] === "enabled"
-                root.ssid = l.length > 1 ? l[1] : ""
-            }
-        }
-    }
-    Timer {
-        interval: 5000; repeat: true; running: true; triggeredOnStart: true
-        onTriggered: wifiProc.running = true
-    }
-    Timer { id: wifiSoon; interval: 800; onTriggered: wifiProc.running = true }
-    function toggleWifi() {
-        Quickshell.execDetached(["nmcli", "radio", "wifi", wifiOn ? "off" : "on"])
-        wifiSoon.restart()
     }
 
     // Brillo (brightnessctl). Si no hay backlight, el slider se oculta.
@@ -97,9 +73,9 @@ Item {
                 Layout.fillWidth: true; Layout.preferredWidth: 1
                 icon: ""
                 title: "Wi-Fi"
-                subtitle: root.wifiOn ? (root.ssid !== "" ? root.ssid : "Sin conexión") : "Apagado"
-                active: root.wifiOn
-                onClicked: root.toggleWifi()
+                subtitle: Net.wifiOn ? (Net.ssid !== "" ? Net.ssid : "Sin conexión") : "Apagado"
+                active: Net.wifiOn
+                onClicked: Net.toggleWifi()
             }
             Tile {
                 Layout.fillWidth: true; Layout.preferredWidth: 1
@@ -132,6 +108,28 @@ Item {
                         : UPower.displayDevice.state === UPowerDeviceState.FullyCharged ? "Completa"
                         : "En batería"
                 active: UPower.displayDevice.state === UPowerDeviceState.Charging
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+
+            Tile {
+                Layout.fillWidth: true; Layout.preferredWidth: 1
+                icon: Settings.dnd ? "\uf1f6" : "\uf0f3"
+                title: "No molestar"
+                subtitle: Settings.dnd ? "Activado" : (Notifs.count > 0 ? Notifs.count + " avisos" : "Desactivado")
+                active: Settings.dnd
+                onClicked: Notifs.toggleDnd()
+            }
+            Tile {
+                Layout.fillWidth: true; Layout.preferredWidth: 1
+                icon: "\uf186"
+                title: "Luz nocturna"
+                subtitle: Settings.nightLight ? Settings.nightTemp + " K" : "Desactivada"
+                active: Settings.nightLight
+                onClicked: NightLight.toggle()
             }
         }
 
@@ -170,6 +168,20 @@ Item {
             }
         }
 
+        Text {
+            text: "Separación del notch  ·  " + Settings.notchGap + " px"
+            color: Theme.subtext
+            font.family: Theme.font
+            font.pixelSize: 11
+            font.weight: Font.DemiBold
+        }
+        SliderBar {
+            Layout.fillWidth: true
+            icon: "\uf0b2"
+            value: Settings.notchGap / 40
+            onMoved: v => Settings.notchGap = Math.round(v * 40)
+        }
+
         // bandeja del sistema (solo si hay iconos)
         Text {
             visible: tray.count > 0
@@ -188,9 +200,11 @@ Item {
         Item { Layout.fillHeight: true }
 
         // accesos rápidos a los demás paneles del notch
-        RowLayout {
+        GridLayout {
             Layout.fillWidth: true
-            spacing: 8
+            columns: 4
+            columnSpacing: 8
+            rowSpacing: 8
 
             Repeater {
                 model: [
@@ -198,6 +212,8 @@ Item {
                     { icon: "", label: "Temas",   mode: "themes" },
                     { icon: "", label: "Fondos",  mode: "walls" },
                     { icon: "\uf0ea", label: "Clip",    mode: "clipboard" },
+                    { icon: "\uf031", label: "Fuentes", mode: "fonts" },
+                    { icon: "\uf0f3", label: "Avisos",  mode: "notifs" },
                     { icon: "", label: "Energía", mode: "power" }
                 ]
                 delegate: Rectangle {
@@ -216,7 +232,7 @@ Item {
                         Text {
                             text: chip.modelData.icon
                             color: Theme.accent
-                            font.family: Theme.font
+                            font.family: Theme.iconFont
                             font.pixelSize: 13
                             anchors.verticalCenter: parent.verticalCenter
                         }

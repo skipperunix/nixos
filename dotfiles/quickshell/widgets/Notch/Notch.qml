@@ -31,12 +31,15 @@ PanelWindow {
     readonly property var sizes: ({
         "idle":     { w: 150, h: 32  },
         "media":    { w: 460, h: 104 },
-        "control":  { w: 420, h: 430 },
+        "status":   { w: 600, h: 60  },     // isla expandida: workspaces, wifi, bluetooth, batería, hora
+        "control":  { w: 420, h: 610 },
         "themes":   { w: 400, h: 440 },
         "walls":    { w: 880, h: 260 },
         "power":    { w: 460, h: 112 },
         "launcher": { w: 440, h: 400 },
-        "clipboard": { w: 460, h: 400 }
+        "clipboard": { w: 460, h: 400 },
+        "fonts":    { w: 440, h: 440 },
+        "notifs":   { w: 420, h: 420 }
     })
     readonly property var dims: sizes[mode] || sizes.idle
 
@@ -67,7 +70,11 @@ PanelWindow {
     implicitWidth: winW
     implicitHeight: winH
     color: "transparent"
-    exclusionMode: ExclusionMode.Ignore          // no reserva espacio: las ventanas pasan debajo
+    // Reserva un borde superior fijo para que las ventanas no se peguen al notch.
+    // Hyprland suma además `general.gaps_out`, por eso se resta (ver core/Settings.qml).
+    // Separación real entre el notch y la ventana = Settings.notchGap (slider del centro de control).
+    exclusionMode: ExclusionMode.Normal
+    exclusiveZone: Math.max(0, Settings.notchHeight + Settings.notchGap - Settings.gapsOut)
     mask: Region { item: pill }                  // el resto de la ventana deja pasar los clics
 
     WlrLayershell.namespace: "quickshell:notch"
@@ -76,8 +83,12 @@ PanelWindow {
     readonly property bool dbgNoKb:   Quickshell.env("NOTCH_KB") === "none"
     readonly property bool dbgNoGrab: Quickshell.env("NOTCH_NOGRAB") === "1"
 
+    // El panel "status" es solo para mirar: no roba el teclado ni cierra al hacer clic fuera
+    // (se cierra solo a los pocos segundos, ver Status.qml).
+    readonly property bool takesInput: ShellState.mode !== "idle" && ShellState.mode !== "status" && isFocusedScreen
+
     WlrLayershell.layer: dbgTop ? WlrLayer.Top : WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: (!dbgNoKb && ShellState.mode !== "idle" && isFocusedScreen)
+    WlrLayershell.keyboardFocus: (!dbgNoKb && takesInput)
         ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     // Instante en que se pidió el último panel. El HyprlandFocusGrab puede avisar de "cleared"
@@ -95,7 +106,7 @@ PanelWindow {
     // Clic fuera del notch → cerrar
     HyprlandFocusGrab {
         windows: [win]
-        active: !win.dbgNoGrab && ShellState.mode !== "idle" && win.isFocusedScreen
+        active: !win.dbgNoGrab && win.takesInput
         onCleared: {
             const age = Date.now() - win.openedAt
             console.log("[notch] focus grab cleared; panel abierto hace", age, "ms")
@@ -198,6 +209,9 @@ PanelWindow {
             Slot { name: "power";    current: win.mode; sizes: win.sizes; sourceComponent: Component { PowerMenu {} } }
             Slot { name: "launcher"; current: win.mode; sizes: win.sizes; sourceComponent: Component { Launcher {} } }
             Slot { name: "clipboard"; current: win.mode; sizes: win.sizes; sourceComponent: Component { ClipboardMenu {} } }
+            Slot { name: "status";   current: win.mode; sizes: win.sizes; sourceComponent: Component { Status {} } }
+            Slot { name: "fonts";    current: win.mode; sizes: win.sizes; sourceComponent: Component { FontMenu {} } }
+            Slot { name: "notifs";   current: win.mode; sizes: win.sizes; sourceComponent: Component { NotifMenu {} } }
         }
     }
 }

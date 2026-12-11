@@ -26,7 +26,7 @@ Item {
         anchors.centerIn: parent
         text: root.icon
         color: root.color
-        font.family: Theme.font
+        font.family: Theme.iconFont
         font.pixelSize: root.size
     }
 

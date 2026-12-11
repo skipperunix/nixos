@@ -39,6 +39,13 @@ bind(mod .. " + W",      notch("walls"))        -- fondos del tema actual
 bind(mod .. " + C",      notch("control"))      -- centro de control + bandeja
 bind(mod .. " + V",      notch("clipboard"))    -- portapapeles
 bind(mod .. " + ESCAPE", notch("power"))        -- energía
+bind(mod .. " + TAB",    notch("status"))       -- isla expandida: workspaces, wifi, bluetooth, batería, hora
+bind(mod .. " + F",      notch("fonts"))        -- selector de fuentes
+bind(mod .. " + N",      notch("notifs"))       -- historial de notificaciones
+
+-- No molestar y luz nocturna (sin abrir ningún panel)
+bind(mod .. " + SHIFT + N", exec("qs ipc call notifs toggleDnd"))
+bind(mod .. " + ALT + N",   exec("qs ipc call night toggle"))
 
 -- ── capturas (scripts/screenshot.sh) ───────────────────────────────────────
 local function shot(kind) return exec("bash " .. qsdir .. "screenshot.sh " .. kind) end
@@ -47,6 +54,8 @@ bind("Print",                  shot("region"))
 bind(mod .. " + SHIFT + S",    shot("region"))
 bind("CTRL + Print",           shot("screen"))
 bind("SHIFT + Print",          shot("edit"))
+bind("ALT + Print",            shot("window"))                 -- una ventana
+bind(mod .. " + ALT + S",      shot("edit-window"))            -- una ventana → satty
 
 -- ── volumen (teclas multimedia) ────────────────────────────────────────────
 bind("XF86AudioRaiseVolume", exec("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })

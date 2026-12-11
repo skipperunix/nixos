@@ -1,2 +1,3 @@
 singleton Theme Theme.qml
 singleton ShellState ShellState.qml
+singleton Settings Settings.qml

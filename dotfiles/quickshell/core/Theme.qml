@@ -55,7 +55,10 @@ Singleton {
     readonly property color subtext: fgDim
 
     // ── tipografía / medidas ───────────────────────────────────────────────
-    readonly property string font: "JetBrainsMono Nerd Font"
+    // font     = fuente de TEXTO de toda la interfaz (se cambia en el panel "Fuentes").
+    // iconFont = fuente de los glifos (Nerd Font); los iconos siempre usan esta.
+    readonly property string font: Settings.uiFont
+    readonly property string iconFont: Settings.iconFont
     readonly property int radius: 18
 
     // ── metadatos que escribe apply_theme.sh ───────────────────────────────

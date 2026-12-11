@@ -53,7 +53,7 @@ Item {
             anchors.centerIn: parent
             text: ""
             color: Theme.subtext
-            font.family: Theme.font
+            font.family: Theme.iconFont
             font.pixelSize: 26
             visible: !root.hasPlayer || !root.player.trackArtUrl
         }

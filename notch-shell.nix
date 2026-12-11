@@ -30,7 +30,15 @@ in
     wl-clipboard cliphist
     # centro de control / energía
     brightnessctl libnotify hyprlock
+    # luz nocturna y capturas de ventana
+    hyprsunset
+    # wayfreeze     # opcional: congela la pantalla mientras eliges región (screenshot.sh lo usa si existe)
   ];
+
+  # Carpeta de ajustes del shell (Settings.qml escribe aquí ~/.local/state/shell/settings.json)
+  home.activation.shellStateDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    mkdir -p "$HOME/.local/state/shell" "$HOME/.cache/shell"
+  '';
 
   # ── kitty: transparencia FIJA, independiente del tema ────────────────────
   # Los colores los pone ~/.config/kitty/shell-colors.conf (lo genera apply_theme.sh);
@@ -44,6 +52,7 @@ in
     };
     extraConfig = ''
       globinclude shell-colors.conf
+      globinclude shell-font.conf
     '';
   };
 

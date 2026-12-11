@@ -7,7 +7,7 @@ Singleton {
     id: root
 
     // Panel activo del notch:
-    //   idle | control | themes | walls | power | launcher | clipboard
+    //   idle | control | themes | walls | power | launcher | clipboard | status | fonts | notifs
     // ("media" no vive aquí: lo decide el hover dentro de cada Notch)
     property string mode: "idle"
 
@@ -24,6 +24,13 @@ Singleton {
     // ── acciones que disparan el script que sincroniza todo el sistema ──────
     function applyTheme(name) {
         Quickshell.execDetached(["bash", script, "theme", name])
+    }
+
+    // Cambia la fuente: "ui" = texto del shell + GTK, "mono" = terminal (kitty).
+    function applyFont(kind, family) {
+        if (kind === "ui") Settings.uiFont = family
+        else Settings.monoFont = family
+        Quickshell.execDetached(["bash", configDir + "/scripts/apply_font.sh", kind, family])
     }
 
     // Cambia el fondo. Con un tema de paleta fija solo cambia la imagen;

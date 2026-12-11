@@ -36,7 +36,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.icon
                 color: Theme.accentText
-                font.family: Theme.font
+                font.family: Theme.iconFont
                 font.pixelSize: 13
             }
         }

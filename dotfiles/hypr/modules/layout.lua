@@ -2,6 +2,7 @@
 hl.config({
     general = {
         layout = "scrolling",
+        gaps_out = 20,   -- debe coincidir con Settings.gapsOut (core/Settings.qml): la separación del notch lo usa
     },
 })
 
