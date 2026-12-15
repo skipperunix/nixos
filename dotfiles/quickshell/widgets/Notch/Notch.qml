@@ -24,14 +24,17 @@ PanelWindow {
     readonly property string mode: {
         if (isFocusedScreen && ShellState.mode !== "idle")
             return ShellState.mode
-        return hoverOpen ? "media" : "idle"
+        return (hoverOpen && !ShellState.pill) ? "media" : "idle"
     }
+
+    // Píldora flotante: reposo + modo píldora activo. Se despega del borde y se redondea por completo.
+    readonly property bool floating: ShellState.pill && mode === "idle"
+    readonly property real pillW: pillLoader.item ? pillLoader.item.implicitWidth : 260
 
     // Tamaño de la píldora por panel (ancho × alto en px)
     readonly property var sizes: ({
         "idle":     { w: 150, h: 32  },
         "media":    { w: 460, h: 104 },
-        "status":   { w: 600, h: 60  },     // isla expandida: workspaces, wifi, bluetooth, batería, hora
         "control":  { w: 420, h: 610 },
         "themes":   { w: 400, h: 440 },
         "walls":    { w: 880, h: 260 },
@@ -41,12 +44,16 @@ PanelWindow {
         "fonts":    { w: 440, h: 440 },
         "notifs":   { w: 420, h: 420 }
     })
-    readonly property var dims: sizes[mode] || sizes.idle
+    readonly property var dims: floating
+        ? ({ w: pillW, h: Settings.pillHeight })
+        : (sizes[mode] || sizes.idle)
 
     // curvas animadas
-    property real cornerR: mode === "idle" ? 16 : 28
+    property real cornerR: floating ? dims.h / 2 : (mode === "idle" ? 16 : 28)
+    property real topR: floating ? dims.h / 2 : 0
     property real earSize: mode === "idle" ? 0 : 14
     Behavior on cornerR { NumberAnimation { duration: 380; easing.type: Easing.OutQuint } }
+    Behavior on topR { NumberAnimation { duration: 380; easing.type: Easing.OutQuint } }
     Behavior on earSize { NumberAnimation { duration: 380; easing.type: Easing.OutQuint } }
 
     // ───────────────────────── ventana ─────────────────────────
@@ -57,7 +64,8 @@ PanelWindow {
     // puntero/foco a las ventanas de debajo. Crece al instante al abrir un panel y se
     // encoge cuando termina la animación de cierre.
     readonly property real wantW: dims.w + 40
-    readonly property real wantH: dims.h + 20
+    readonly property real floatY: floating ? Settings.pillTop : 0
+    readonly property real wantH: floatY + dims.h + 20
     property real winW: wantW
     property real winH: wantH
     onWantWChanged: { if (wantW >= winW) winW = wantW; else shrinkTimer.restart() }
@@ -74,7 +82,9 @@ PanelWindow {
     // Hyprland suma además `general.gaps_out`, por eso se resta (ver core/Settings.qml).
     // Separación real entre el notch y la ventana = Settings.notchGap (slider del centro de control).
     exclusionMode: ExclusionMode.Normal
-    exclusiveZone: Math.max(0, Settings.notchHeight + Settings.notchGap - Settings.gapsOut)
+    // (con la píldora flotante, el borde inferior está más abajo: margen superior + alto de la píldora)
+    exclusiveZone: Math.max(0, (ShellState.pill ? Settings.pillTop + Settings.pillHeight : Settings.notchHeight)
+                               + Settings.notchGap - Settings.gapsOut)
     mask: Region { item: pill }                  // el resto de la ventana deja pasar los clics
 
     WlrLayershell.namespace: "quickshell:notch"
@@ -83,9 +93,7 @@ PanelWindow {
     readonly property bool dbgNoKb:   Quickshell.env("NOTCH_KB") === "none"
     readonly property bool dbgNoGrab: Quickshell.env("NOTCH_NOGRAB") === "1"
 
-    // El panel "status" es solo para mirar: no roba el teclado ni cierra al hacer clic fuera
-    // (se cierra solo a los pocos segundos, ver Status.qml).
-    readonly property bool takesInput: ShellState.mode !== "idle" && ShellState.mode !== "status" && isFocusedScreen
+    readonly property bool takesInput: ShellState.mode !== "idle" && isFocusedScreen
 
     WlrLayershell.layer: dbgTop ? WlrLayer.Top : WlrLayer.Overlay
     WlrLayershell.keyboardFocus: (!dbgNoKb && takesInput)
@@ -166,15 +174,21 @@ PanelWindow {
     Rectangle {
         id: pill
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 0
+        y: win.floatY
         width: win.dims.w
         height: win.dims.h
         color: Theme.notch
         radius: 0
+        topLeftRadius: win.topR
+        topRightRadius: win.topR
         bottomLeftRadius: win.cornerR
         bottomRightRadius: win.cornerR
+        // borde finísimo solo cuando flota (sobre fondos claros la píldora no se pierde)
+        border.width: win.floating ? 1 : 0
+        border.color: Qt.rgba(Theme.border.r, Theme.border.g, Theme.border.b, 0.55)
         clip: true
 
+        Behavior on y { NumberAnimation { duration: 380; easing.type: Easing.OutQuint } }
         Behavior on width  { NumberAnimation { duration: 380; easing.type: Easing.OutQuint } }
         Behavior on height { NumberAnimation { duration: 380; easing.type: Easing.OutQuint } }
 
@@ -201,7 +215,8 @@ PanelWindow {
             }
 
             // Un Slot por función (cada uno es un archivo de widgets/)
-            Slot { name: "idle";     current: win.mode; sizes: win.sizes; sourceComponent: Component { Clock {} } }
+            // en modo píldora el reposo lo dibuja PillBar (más abajo), no el reloj del notch
+            Slot { name: "idle";     current: win.floating ? "pill" : win.mode; sizes: win.sizes; sourceComponent: Component { Clock {} } }
             Slot { name: "media";    current: win.mode; sizes: win.sizes; sourceComponent: Component { Media {} } }
             Slot { name: "control";  current: win.mode; sizes: win.sizes; sourceComponent: Component { ControlCenter {} } }
             Slot { name: "themes";   current: win.mode; sizes: win.sizes; sourceComponent: Component { ThemeMenu {} } }
@@ -209,9 +224,26 @@ PanelWindow {
             Slot { name: "power";    current: win.mode; sizes: win.sizes; sourceComponent: Component { PowerMenu {} } }
             Slot { name: "launcher"; current: win.mode; sizes: win.sizes; sourceComponent: Component { Launcher {} } }
             Slot { name: "clipboard"; current: win.mode; sizes: win.sizes; sourceComponent: Component { ClipboardMenu {} } }
-            Slot { name: "status";   current: win.mode; sizes: win.sizes; sourceComponent: Component { Status {} } }
             Slot { name: "fonts";    current: win.mode; sizes: win.sizes; sourceComponent: Component { FontMenu {} } }
             Slot { name: "notifs";   current: win.mode; sizes: win.sizes; sourceComponent: Component { NotifMenu {} } }
-        }
+
+            // Píldora flotante: solo existe mientras el modo píldora está activo
+            Loader {
+                id: pillLoader
+                active: ShellState.pill
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 0
+                width: item ? item.implicitWidth : 0
+                height: Settings.pillHeight
+                opacity: win.floating ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity {
+                    SequentialAnimation {
+                        PauseAnimation { duration: win.floating ? 120 : 0 }
+                        NumberAnimation { duration: win.floating ? 260 : 120; easing.type: Easing.OutCubic }
+                    }
+                }
+                sourceComponent: Component { PillBar {} }
+            }        }
     }
 }

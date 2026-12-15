@@ -7,13 +7,18 @@ Singleton {
     id: root
 
     // Panel activo del notch:
-    //   idle | control | themes | walls | power | launcher | clipboard | status | fonts | notifs
+    //   idle | control | themes | walls | power | launcher | clipboard | fonts | notifs
     // ("media" no vive aquí: lo decide el hover dentro de cada Notch)
     property string mode: "idle"
 
     // Abre un panel; si ya estaba abierto, lo cierra (toggle).
     function open(m)  { mode = (mode === m) ? "idle" : m }
     function close()  { mode = "idle" }
+
+    // Píldora flotante fija: SUPER + TAB la activa y, con las mismas teclas, vuelve al notch.
+    // Se recuerda entre sesiones (Settings.pillMode).
+    readonly property bool pill: Settings.pillMode
+    function togglePill() { mode = "idle"; Settings.pillMode = !Settings.pillMode }
 
     // ── rutas ──────────────────────────────────────────────────────────────
     readonly property string home:      Quickshell.env("HOME")

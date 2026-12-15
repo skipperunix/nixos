@@ -24,6 +24,11 @@ SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 mkdir -p "$CACHE"
 
+# stderr también a un log: Quickshell lanza esto con execDetached y los errores se perdían
+LOGF="$CACHE/apply_theme.log"
+[ -f "$LOGF" ] && [ "$(wc -l <"$LOGF")" -gt 300 ] && tail -n 100 "$LOGF" >"$LOGF.tmp" && mv "$LOGF.tmp" "$LOGF"
+exec 2> >(tee -a "$LOGF" >&2)
+
 log()  { printf '[apply_theme] %s\n' "$*" >&2; }
 need() { command -v "$1" >/dev/null 2>&1 || { log "falta '$1' en el PATH"; exit 1; }; }
 need jq
@@ -77,7 +82,11 @@ build_palette() {   # $1=tema  $2=fondo
         need matugen
         [ -f "$wall" ] || { log "el tema dinámico necesita un fondo en $THEMES_DIR/$theme/wallpapers/"; return 1; }
         mode=$(jq -r '.mode // "dark"' "$pfile")
-        matugen image "$wall" -m "$mode" -c "$MATUGEN_CFG" >&2 || return 1
+        # matugen >= 4 abre un prompt para elegir color; sin TTY se cuelga/falla.
+        # --source-color-index 0 lo evita; si la versión es vieja y no conoce el flag, reintenta sin él.
+        matugen image "$wall" -m "$mode" -c "$MATUGEN_CFG" --source-color-index 0 </dev/null >&2 \
+            || matugen image "$wall" -m "$mode" -c "$MATUGEN_CFG" </dev/null >&2 \
+            || { log "matugen falló con $wall"; return 1; }
         base="$CACHE/palette.matugen.json"
         [ -f "$base" ] || { log "matugen no generó $base"; return 1; }
     else
@@ -115,6 +124,16 @@ render_templates() {
 sync_apps() {
     local mode accent icons
     mode=$(state mode); accent=$(state accent); icons=$(state icons); icons=${icons:-$accent}
+
+    # modo claro/oscuro para GTK, LibreWolf y el portal
+    if command -v dconf >/dev/null 2>&1; then
+        local scheme=prefer-dark gtk=adw-gtk3-dark
+        if [ "$mode" = light ]; then scheme=prefer-light; gtk=adw-gtk3; fi
+        dconf write /org/gnome/desktop/interface/color-scheme "'$scheme'" || log "dconf: no se pudo cambiar color-scheme"
+        dconf write /org/gnome/desktop/interface/gtk-theme "'$gtk'" || log "dconf: no se pudo cambiar gtk-theme"
+    else
+        log "falta dconf en el PATH: no se cambió el modo claro/oscuro"
+    fi
 
     if command -v gsettings >/dev/null 2>&1; then
         if [ "$mode" = light ]; then

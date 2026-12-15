@@ -15,6 +15,11 @@ start() {   # start <cmd> [args…]  → en segundo plano, o avisa si falta el p
     fi
 }
 
+# Cursor Bibata Modern Ice: Hyprland (en caliente) y apps GTK
+hyprctl setcursor Bibata-Modern-Ice 24 || echo "hyprctl setcursor falló"
+gsettings set org.gnome.desktop.interface cursor-theme 'Bibata-Modern-Ice' || true
+gsettings set org.gnome.desktop.interface cursor-size 24 || true
+
 start awww-daemon                                           # daemon de fondos (antes swww)
 start qs                                                    # notch + paneles + bandeja
 start wl-paste --type text  --watch cliphist store          # historial de portapapeles

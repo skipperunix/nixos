@@ -1,9 +1,20 @@
 {
-  "_note": "PLACEHOLDER (azul marino). Reemplaza con tus colores de vim: bash ~/.config/quickshell/scripts/vim2palette.sh ~/.vim/colors/TU_ESQUEMA.vim > palette.json",
   "mode": "dark",
-  "bg": "#0a1420", "surface": "#101e2e", "surface2": "#172a3f", "border": "#27405b",
-  "fg": "#d6e4f0", "fgDim": "#7f98b0",
-  "accent": "#6fb7e9", "accentText": "#0a1420",
-  "red": "#e07a8f", "green": "#7fcfa8", "yellow": "#e8c77a",
-  "blue": "#6fa8e0", "magenta": "#b79be0", "cyan": "#6fd3d6", "orange": "#e8a06e"
+  "bg": "#000000",
+  "surface": "#0e1412",
+  "surface2": "#2f3c39",
+  "border": "#38665b",
+  "fg": "#e7ffff",
+  "fgDim": "#95b1ae",
+  "accent": "#7ee6cc",
+  "accentText": "#000000",
+  "red": "#ff758f",
+  "green": "#b9fc7e",
+  "yellow": "#f2d479",
+  "blue": "#7e95fc",
+  "magenta": "#f382ff",
+  "cyan": "#7ee6cc",
+  "orange": "#f8a484",
+  "icons": "#7ee6cc"
 }
+

@@ -22,7 +22,7 @@ hl.config({
     scrolling = {
         column_width           = 0.5,
         direction              = "right",
-        fullscreen_on_one_column = true,
+        fullscreen_on_one_column = false,
         focus_fit_method       = 1,
         explicit_column_widths = "0.333, 0.5, 0.667, 1.0",
         follow_focus           = true,

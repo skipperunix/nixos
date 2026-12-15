@@ -16,11 +16,16 @@ Singleton {
     property alias nightLight: adapter.nightLight
     property alias nightTemp: adapter.nightTemp    // Kelvin
     property alias dnd:       adapter.dnd          // No molestar
+    property alias pillMode:  adapter.pillMode     // píldora flotante fija (SUPER + TAB)
 
     // Alto del notch cerrado y gaps_out de Hyprland (20 = valor por defecto de Hyprland).
     // Si cambias `general.gaps_out` en hypr/, iguala `gapsOut` aquí.
     readonly property int notchHeight: 32
     readonly property int gapsOut: 20
+
+    // Píldora flotante (modo SUPER + TAB): alto y distancia al borde superior de la pantalla.
+    readonly property int pillHeight: 34
+    readonly property int pillTop: 10
 
     FileView {
         id: file
@@ -44,6 +49,7 @@ Singleton {
             property bool   nightLight: false
             property int    nightTemp: 4000
             property bool   dnd: false
+            property bool   pillMode: false
         }
     }
 }

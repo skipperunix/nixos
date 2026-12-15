@@ -3,7 +3,7 @@ local U = require("modules.util")
 local bind, exec = U.bind, U.exec
 
 local mod      = "SUPER"
-local terminal = "kitty"
+local terminal = "kitty --start-as=normal"
 local qsdir    = U.HOME .. "/.config/quickshell/scripts/"
 
 -- ── aplicaciones ───────────────────────────────────────────────────────────
@@ -39,7 +39,7 @@ bind(mod .. " + W",      notch("walls"))        -- fondos del tema actual
 bind(mod .. " + C",      notch("control"))      -- centro de control + bandeja
 bind(mod .. " + V",      notch("clipboard"))    -- portapapeles
 bind(mod .. " + ESCAPE", notch("power"))        -- energía
-bind(mod .. " + TAB",    notch("status"))       -- isla expandida: workspaces, wifi, bluetooth, batería, hora
+bind(mod .. " + TAB",    exec("qs ipc call notch togglePill"))   -- píldora flotante fija ⇄ notch (mismo atajo para volver)
 bind(mod .. " + F",      notch("fonts"))        -- selector de fuentes
 bind(mod .. " + N",      notch("notifs"))       -- historial de notificaciones
 

@@ -29,7 +29,8 @@ ShellRoot {
     }
 
     // Control desde fuera (atajos de Hyprland):
-    //   qs ipc call notch toggle launcher|themes|walls|control|power|clipboard|status|fonts|notifs
+    //   qs ipc call notch toggle launcher|themes|walls|control|power|clipboard|fonts|notifs
+    //   qs ipc call notch togglePill     (píldora flotante fija ⇄ notch)
     //   qs ipc call notch close
     IpcHandler {
         target: "notch"
@@ -37,5 +38,6 @@ ShellRoot {
         function toggle(mode: string): void { console.log("[ipc] toggle", mode); ShellState.open(mode) }
         function open(mode: string): void   { ShellState.mode = mode }
         function close(): void              { ShellState.close() }
+        function togglePill(): void         { ShellState.togglePill() }
     }
 }

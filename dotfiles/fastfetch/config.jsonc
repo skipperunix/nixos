@@ -1,38 +1,44 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+
+  // Tu imagen: PNG con fondo transparente. Cambia width/height para ajustar el tamaño.
   "logo": {
-    "type": "raw",
-    "source": "████████████████████████\n█      █               █\n█ ████ █ █████████████ █\n█ █    █ █           █ █\n█ █ ████ █ █████████ █ █\n█ █      █ █       █ █ █\n█ ████████ █       █ █ █\n█          █       █ █ █\n████████████       ███ █\n                       █\n████████████████████████",
-    "color": { "1": "38;2;98;226;164" },
-    "padding": { "top": 1, "left": 2, "right": 4 }
+    "type": "kitty-direct",
+    "source": "/etc/nixos/dotfiles/fastfetch/logo.png",
+    "width": 24,
+    "height": 12,
+    "padding": { "top": 1, "left": 3, "right": 8 }
   },
+
+  // Colores ANSI (no fijos): kitty los toma del tema activo.
   "display": {
-    "color": { "keys": "38;2;98;226;164", "title": "38;2;98;226;164" },
-    "separator": " : "
+    "separator": "",
+    "key": { "width": 11 },
+    "color": { "keys": "35" }
   },
+
   "modules": [
     "break",
     {
-      "type": "custom",
-      "format": "───────────────Hardware───────────────",
-      "outputColor": "38;2;98;226;164"
+      "type": "title",
+      "format": "{#1;33}{user-name}{#0} @ {#1;33}{host-name}"
     },
-    { "type": "cpu", "key": "󰘧 " },
-    { "type": "gpu", "key": "󰢮 " },
-    { "type": "display", "key": "󰍹 " },
-    { "type": "disk", "key": "󰋊 " },
-    { "type": "memory", "key": "󰏗 " },
-    "break",
+    { "type": "os",       "key": "system",   "format": "{name}" },
+    { "type": "kernel",   "key": "kernel",   "format": "{release}" },
+    { "type": "cpu",      "key": "cpu",      "format": "{name}" },
+    { "type": "gpu",      "key": "gpu",      "format": "{vendor} {name}" },
+    { "type": "wm",       "key": "wm",       "format": "{pretty-name}" },
+    { "type": "terminal", "key": "terminal", "format": "{pretty-name}" },
+    { "type": "editor",   "key": "editor",   "format": "{exe-name}" },
+    { "type": "shell",    "key": "shell",    "format": "{exe-name}" },
+    { "type": "packages", "key": "packages", "format": "{nix-system} (system) {nix-user} (user)" },
+    { "type": "disk",     "key": "disk",     "folders": "/", "format": "{size-used} / {size-total}" },
+    { "type": "memory",   "key": "ram",      "format": "{used} / {total}" },
+    // cuadros: borde, texto, verde, azul, magenta, amarillo, cian, rojo
     {
       "type": "custom",
-      "format": "───────────────Software───────────────",
-      "outputColor": "38;2;98;226;164"
+      "format": "{#90}■  {#97}■  {#32}■  {#34}■  {#35}■  {#33}■  {#36}■  {#31}■"
     },
-    { "type": "os", "key": "󰣇 " },
-    { "type": "kernel", "key": "󰌽 " },
-    { "type": "de", "key": "󰧨 " },
-    { "type": "terminal", "key": "󰆍 " },
-    { "type": "shell", "key": "󱆃 " },
     "break"
   ]
 }

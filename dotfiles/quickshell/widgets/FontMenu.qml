@@ -17,6 +17,10 @@ Item {
         "Maple Mono NF",
         "Adwaita Mono",
         "Monocraft",
+        "SFMono Nerd Font",
+        "SFPro Nerd Font",       // @sf-pro  (scripts/install_sf_pro_nerd.sh ajusta este nombre al real)
+        "Pixelcastle",           // @pixelcastle  (scripts/install_pixelcastle.sh ajusta este nombre al real)
+        "Jacquard 24",
         "JetBrainsMono Nerd Font"
     ]
 
