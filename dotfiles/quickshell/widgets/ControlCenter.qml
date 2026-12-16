@@ -133,6 +133,15 @@ Item {
             }
         }
 
+        Tile {
+            Layout.fillWidth: true
+            icon: "\uf0e7"
+            title: "Modo rendimiento"
+            subtitle: Performance.enabled ? "Blur, sombras y animaciones off" : "Efectos activos"
+            active: Performance.enabled
+            onClicked: Performance.toggle()
+        }
+
         Text {
             visible: root.hasBrightness
             text: "Pantalla"

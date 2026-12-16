@@ -24,8 +24,12 @@ start awww-daemon                                           # daemon de fondos (
 start qs                                                    # notch + paneles + bandeja
 start wl-paste --type text  --watch cliphist store          # historial de portapapeles
 start wl-paste --type image --watch cliphist store
-start localsend_app --hidden                                # LocalSend en la bandeja
+# LocalSend ya no arranca oculto: se abre bajo demanda desde el lanzador.
 
-sleep 1   # deja que awww-daemon abra su socket
+# Espera a que awww-daemon abra su socket (máx. 2 s) sin sleep fijo.
+for _ in {1..20}; do
+    awww query >/dev/null 2>&1 && break
+    sleep 0.1
+done
 bash "$HOME/.config/quickshell/scripts/apply_theme.sh" restore
 echo "=== arranque terminado ==="

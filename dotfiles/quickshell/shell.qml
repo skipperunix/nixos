@@ -1,4 +1,5 @@
 //@ pragma Env QS_ICON_THEME=Papirus-Dark
+//@ pragma DropExpensiveFonts
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -10,8 +11,8 @@ import "widgets/Notch"
 // Archivo raíz: solo ensambla piezas. Toda la lógica vive en widgets/ y core/.
 ShellRoot {
     // Los singletons se crean al primer uso; esto arranca los servicios desde el inicio
-    // (luz nocturna restaurada, servidor de notificaciones, sondeo de Wi-Fi).
-    Component.onCompleted: { Net.init(); NightLight.init(); Notifs.init() }
+    // (luz nocturna restaurada, servidor de notificaciones, estado de Wi-Fi).
+    Component.onCompleted: { Net.init(); Performance.init(); NightLight.init(); Notifs.init() }
 
     // Tarjetas flotantes de notificación
     NotifPopups {}
@@ -39,5 +40,15 @@ ShellRoot {
         function open(mode: string): void   { ShellState.mode = mode }
         function close(): void              { ShellState.close() }
         function togglePill(): void         { ShellState.togglePill() }
+    }
+
+    // Modo rendimiento desde Hyprland (SUPER + SHIFT + P):
+    //   qs ipc call performance toggle|enable|disable
+    IpcHandler {
+        target: "performance"
+
+        function toggle(): void  { Performance.toggle() }
+        function enable(): void  { Performance.setEnabled(true) }
+        function disable(): void { Performance.setEnabled(false) }
     }
 }

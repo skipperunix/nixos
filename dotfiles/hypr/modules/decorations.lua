@@ -12,8 +12,8 @@ U.try("decorations shadow", function()
         decoration = {
             shadow = {
                 enabled      = true,
-                range        = 18,
-                render_power = 3,
+                range        = 10,
+                render_power = 2,
                 color        = "rgba(00000070)",
             },
         },

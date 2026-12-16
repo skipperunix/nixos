@@ -28,7 +28,11 @@
     thunar
     telegram-desktop
     prismlauncher
+    heroic
     opencode-desktop
+    vesktop
+    zathura
+    proton-vpn
 
     # Personalización y audio CLI
     rofi
@@ -41,6 +45,8 @@
     btop
     emacs
     neovim
+    herdr
+    peaclock
   ];
 
   # 1. ZSH
@@ -109,6 +115,10 @@ programs.librewolf = {
       settings = {
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
         "extensions.activeThemeID" = "default-theme@mozilla.org";
+
+        "privacy.resistFingerprinting" = false;
+        "privacy.fingerprintingProtection" = true;
+        "privacy.fingerprintingProtection.overrides" = "+AllTargets,-CSSPrefersColorScheme";
       };
 
       userChrome = ''

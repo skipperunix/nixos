@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Shapes
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
@@ -36,7 +35,7 @@ PanelWindow {
     readonly property var sizes: ({
         "idle":     { w: 150, h: 32  },
         "media":    { w: 460, h: 104 },
-        "control":  { w: 420, h: 610 },
+        "control":  { w: 420, h: 680 },
         "themes":   { w: 400, h: 440 },
         "walls":    { w: 880, h: 260 },
         "power":    { w: 460, h: 112 },
@@ -172,27 +171,26 @@ PanelWindow {
     }
 
     // ───────────────────────── sombra ─────────────────────────
-    // Copia de la píldora (mismo color, forma y animación) justo debajo de ella; el efecto
-    // dibuja la sombra alrededor. La píldora de encima la tapa, solo asoma la sombra.
+    // Sombra ligera sin shaders: dos capas negras semitransparentes detrás de la
+    // píldora. La píldora las tapa casi por completo y solo asoma un borde suave,
+    // mucho más barato que MultiEffect en llvmpipe.
     Rectangle {
-        id: pillShadow
-        x: pill.x; y: pill.y
-        width: pill.width; height: pill.height
-        color: Theme.notch
-        radius: 0
-        topLeftRadius: pill.topLeftRadius
-        topRightRadius: pill.topRightRadius
-        bottomLeftRadius: pill.bottomLeftRadius
-        bottomRightRadius: pill.bottomRightRadius
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            shadowColor: "black"
-            shadowOpacity: 0.45
-            shadowBlur: 0.5
-            shadowVerticalOffset: 4
-            shadowHorizontalOffset: 0
-        }
+        x: pill.x - 2; y: pill.y + 3
+        width: pill.width + 4; height: pill.height + 4
+        color: "black"; opacity: 0.18
+        topLeftRadius: pill.topLeftRadius + 2
+        topRightRadius: pill.topRightRadius + 2
+        bottomLeftRadius: pill.bottomLeftRadius + 2
+        bottomRightRadius: pill.bottomRightRadius + 2
+    }
+    Rectangle {
+        x: pill.x - 5; y: pill.y + 7
+        width: pill.width + 10; height: pill.height + 10
+        color: "black"; opacity: 0.08
+        topLeftRadius: pill.topLeftRadius + 5
+        topRightRadius: pill.topRightRadius + 5
+        bottomLeftRadius: pill.bottomLeftRadius + 5
+        bottomRightRadius: pill.bottomRightRadius + 5
     }
 
     // ───────────────────────── la píldora ─────────────────────────

@@ -1,52 +1,38 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Io
+import Quickshell.Networking
 
-// Estado de Wi-Fi (NetworkManager vía nmcli), compartido por el centro de control y la isla.
-// Un solo sondeo cada 5 s para todo el shell.
+// Estado de Wi-Fi (NetworkManager vía Quickshell.Networking).
+// Sin sondeo: Quickshell escucha las señales de NetworkManager por D-Bus.
 Singleton {
     id: root
 
-    property bool wifiOn: false
-    property bool connected: false
-    property string ssid: ""
+    // Primer dispositivo Wi-Fi. Con una sola interfaz suele ser el único.
+    readonly property var wifiDevice: {
+        const devices = Networking.devices.values
+        for (let i = 0; i < devices.length; i++)
+            if (devices[i].type === DeviceType.Wifi) return devices[i]
+        return null
+    }
+
+    // Red conectada actualmente (para mostrar el SSID).
+    readonly property var activeNetwork: {
+        if (!wifiDevice) return null
+        const networks = wifiDevice.networks.values
+        for (let i = 0; i < networks.length; i++)
+            if (networks[i].connected) return networks[i]
+        return null
+    }
+
+    readonly property bool wifiOn: Networking.wifiEnabled
+    readonly property bool connected: activeNetwork !== null
+    readonly property string ssid: activeNetwork ? activeNetwork.name : ""
 
     function init() {}   // llamar una vez desde shell.qml: los singletons se crean al primer uso
 
     function toggleWifi() {
-        Quickshell.execDetached(["nmcli", "radio", "wifi", root.wifiOn ? "off" : "on"])
-        soon.restart()
+        // Propiedad nativa de Quickshell (rfkill/software block de NetworkManager).
+        Networking.wifiEnabled = !Networking.wifiEnabled
     }
-
-    Process {
-        id: poll
-        command: ["sh", "-c",
-            "echo RADIO:$(nmcli radio wifi); nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | grep '^yes' | head -1"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let on = false, ssid = ""
-                for (const line of text.split("\n")) {
-                    if (line.startsWith("RADIO:")) {
-                        on = line.substring(6).trim() === "enabled"
-                    } else if (line.startsWith("yes:")) {
-                        // formato -t: yes:SSID  (los ':' del nombre vienen escapados como '\:')
-                        ssid = line.substring(4).replace(/\\:/g, ":")
-                    }
-                }
-                root.wifiOn = on
-                root.ssid = ssid
-                root.connected = on && ssid !== ""
-            }
-        }
-    }
-
-    Timer {
-        interval: 5000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: poll.running = true
-    }
-    Timer { id: soon; interval: 800; onTriggered: poll.running = true }
 }

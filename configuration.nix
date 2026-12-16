@@ -23,6 +23,7 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
+  networking.firewall.checkReversePath = "loose"; #Para proton vpn
 
   # Set your time zone.
   time.timeZone = "America/Mexico_City";
@@ -113,6 +114,25 @@
     openDefaultPorts = true;
     overrideDevices = false;
     overrideFolders = false;
+  };
+
+  programs.steam = {
+  enable = true;
+  # remotePlay.openFirewall = true;
+  # localNetworkGameTransfers.openFirewall = true;
+};
+
+hardware.graphics = {
+  enable = true;
+  enable32Bit = true;
+};
+
+  # Swap comprimido en RAM: más rápido que el swap de disco en una laptop de 4 GB.
+  zramSwap = {
+    enable = true;
+    memoryPercent = 50;
+    algorithm = "zstd";
+    priority = 5;
   };
 
   system.stateVersion = "26.05";

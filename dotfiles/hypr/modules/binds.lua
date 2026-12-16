@@ -47,6 +47,9 @@ bind(mod .. " + N",      notch("notifs"))       -- historial de notificaciones
 bind(mod .. " + SHIFT + N", exec("qs ipc call notifs toggleDnd"))
 bind(mod .. " + ALT + N",   exec("qs ipc call night toggle"))
 
+-- Modo rendimiento: apaga blur, sombras y animaciones (toggle)
+bind(mod .. " + SHIFT + P", exec("qs ipc call performance toggle"))
+
 -- ── capturas (scripts/screenshot.sh) ───────────────────────────────────────
 local function shot(kind) return exec("bash " .. qsdir .. "screenshot.sh " .. kind) end
 

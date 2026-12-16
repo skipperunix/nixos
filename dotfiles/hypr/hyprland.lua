@@ -15,9 +15,7 @@ local U = require("modules.util")
 -- orden: primero lo imprescindible (arranque y atajos), luego lo estético
 for _, name in ipairs({
     "env",            -- variables de entorno
-    "env",            -- variables de entorno
-    "env",            -- variables de entorno
-    "autostart",      -- arranca el shell, awww-daemon, portapapeles, LocalSend
+    "autostart",      -- arranca el shell, awww-daemon y portapapeles
     "binds",          -- atajos: terminal, ventanas, workspaces, shell, capturas
     "windowrules",    -- reglas de capa/ventana
     "layout",         -- layout "scrolling"
