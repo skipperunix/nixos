@@ -21,11 +21,11 @@ Singleton {
     // Alto del notch cerrado y gaps_out de Hyprland (20 = valor por defecto de Hyprland).
     // Si cambias `general.gaps_out` en hypr/, iguala `gapsOut` aquí.
     readonly property int notchHeight: 32
-    readonly property int gapsOut: 20
+    readonly property int gapsOut: 8
 
     // Píldora flotante (modo SUPER + TAB): alto y distancia al borde superior de la pantalla.
     readonly property int pillHeight: 34
-    readonly property int pillTop: 10
+    readonly property int pillTop: 6
 
     FileView {
         id: file
@@ -45,7 +45,7 @@ Singleton {
             property string uiFont:   "JetBrainsMono Nerd Font"
             property string monoFont: "JetBrainsMono Nerd Font"
             property string iconFont: "JetBrainsMono Nerd Font"
-            property int    notchGap: 10
+            property int    notchGap: 14
             property bool   nightLight: false
             property int    nightTemp: 4000
             property bool   dnd: false

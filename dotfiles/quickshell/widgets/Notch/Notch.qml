@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
@@ -65,7 +66,7 @@ PanelWindow {
     // encoge cuando termina la animación de cierre.
     readonly property real wantW: dims.w + 40
     readonly property real floatY: floating ? Settings.pillTop : 0
-    readonly property real wantH: floatY + dims.h + 20
+    readonly property real wantH: floatY + dims.h + 28   // +28: sitio para la sombra
     property real winW: wantW
     property real winH: wantH
     onWantWChanged: { if (wantW >= winW) winW = wantW; else shrinkTimer.restart() }
@@ -167,6 +168,30 @@ PanelWindow {
                 radiusX: win.earSize; radiusY: win.earSize
                 direction: PathArc.Clockwise
             }
+        }
+    }
+
+    // ───────────────────────── sombra ─────────────────────────
+    // Copia de la píldora (mismo color, forma y animación) justo debajo de ella; el efecto
+    // dibuja la sombra alrededor. La píldora de encima la tapa, solo asoma la sombra.
+    Rectangle {
+        id: pillShadow
+        x: pill.x; y: pill.y
+        width: pill.width; height: pill.height
+        color: Theme.notch
+        radius: 0
+        topLeftRadius: pill.topLeftRadius
+        topRightRadius: pill.topRightRadius
+        bottomLeftRadius: pill.bottomLeftRadius
+        bottomRightRadius: pill.bottomRightRadius
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: 0.45
+            shadowBlur: 0.5
+            shadowVerticalOffset: 4
+            shadowHorizontalOffset: 0
         }
     }
 
